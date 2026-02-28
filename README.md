@@ -1,36 +1,73 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Rythm MVP
 
-## Getting Started
+Social-first music diary app inspired by Letterboxd behavior for songs and albums.
 
-First, run the development server:
+## What is included
+
+- Email/password auth with secure cookie sessions
+- Song rating (1-10) with optional notes
+- Album reviews with rating + long-form text
+- Follow/unfollow users
+- Activity feed (ratings, listens, album reviews)
+- Public Spheres with top albums, favorite artists, recent reviews
+- Music search + import from Spotify (when API keys are set) and iTunes fallback
+- 30s snippet playback when preview URLs are available
+
+## Tech stack
+
+- Next.js 16 (App Router, server actions)
+- Prisma + SQLite
+- Tailwind CSS
+- Zod validation
+
+## Setup
+
+1) Install dependencies
+
+```bash
+npm install
+```
+
+2) Configure environment values in `.env`
+
+```env
+DATABASE_URL="file:./dev.db"
+SESSION_SECRET="change_me_for_production"
+SPOTIFY_CLIENT_ID=""
+SPOTIFY_CLIENT_SECRET=""
+```
+
+Spotify values are optional. If omitted, iTunes search still works.
+
+3) Create database and run migrations
+
+```bash
+npm run db:migrate
+```
+
+4) Seed demo data
+
+```bash
+npm run db:seed
+```
+
+5) Start the app
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Demo users after seeding
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `susha@example.com` / `password123`
+- `maya@example.com` / `password123`
+- `arjun@example.com` / `password123`
 
-## Learn More
+## Build & lint
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run lint
+npm run build
+```

@@ -1,0 +1,126 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String       @id @default(cuid())
+  email        String       @unique
+  username     String       @unique
+  passwordHash String
+  bio          String?
+  avatarUrl    String?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  songRatings  SongRating[]
+  albumReviews AlbumReview[]
+  listens      Listen[]
+  following    Follow[]     @relation("following")
+  followers    Follow[]     @relation("follower")
+}
+
+model Follow {
+  id          String   @id @default(cuid())
+  followerId  String
+  followingId String
+  createdAt   DateTime @default(now())
+  follower    User     @relation("following", fields: [followerId], references: [id], onDelete: Cascade)
+  following   User     @relation("follower", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@unique([followerId, followingId])
+}
+
+model Artist {
+  id        String   @id @default(cuid())
+  name      String
+  spotifyId String?  @unique
+  appleId   String?  @unique
+  imageUrl  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  albums    Album[]
+  songs     Song[]
+
+  @@unique([name])
+}
+
+model Album {
+  id          String        @id @default(cuid())
+  title       String
+  spotifyId   String?       @unique
+  appleId     String?       @unique
+  imageUrl    String?
+  releaseDate DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  artistId    String
+  artist      Artist        @relation(fields: [artistId], references: [id], onDelete: Cascade)
+  songs       Song[]
+  reviews     AlbumReview[]
+
+  @@unique([artistId, title])
+}
+
+model Song {
+  id          String       @id @default(cuid())
+  title       String
+  spotifyId   String?      @unique
+  appleId     String?      @unique
+  durationMs  Int?
+  previewUrl  String?
+  externalUrl String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  artistId    String
+  albumId     String?
+  artist      Artist       @relation(fields: [artistId], references: [id], onDelete: Cascade)
+  album       Album?       @relation(fields: [albumId], references: [id], onDelete: SetNull)
+  ratings     SongRating[]
+  listens     Listen[]
+
+  @@unique([artistId, title])
+}
+
+model SongRating {
+  id        String   @id @default(cuid())
+  rating    Int
+  note      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    String
+  songId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  song      Song     @relation(fields: [songId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, songId])
+}
+
+model AlbumReview {
+  id        String   @id @default(cuid())
+  rating    Int
+  body      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    String
+  albumId   String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  album     Album    @relation(fields: [albumId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, albumId])
+}
+
+model Listen {
+  id        String   @id @default(cuid())
+  playedAt  DateTime @default(now())
+  userId    String
+  songId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  song      Song     @relation(fields: [songId], references: [id], onDelete: Cascade)
+}
